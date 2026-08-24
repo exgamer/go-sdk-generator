@@ -81,3 +81,9 @@ func DomainModules(methods []string) []string {
 
 	return nil
 }
+
+// MigrationModules returns the module paths a generated migration file
+// needs: gosdk-db-core (migration.Migration) and gorm.
+func MigrationModules() []string {
+	return []string{modulesBase + "gosdk-db-core", "gorm.io/gorm"}
+}

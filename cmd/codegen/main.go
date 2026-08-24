@@ -36,6 +36,8 @@ func main() {
 		err = runEntrypoints(os.Args[2:])
 	case "bootstrap":
 		err = runBootstrap(os.Args[2:])
+	case "migration":
+		err = runMigration(os.Args[2:])
 	case "app-name":
 		err = runAppName(os.Args[2:])
 	case "-h", "--help", "help":
@@ -420,6 +422,48 @@ func runBootstrap(args []string) error {
 	return nil
 }
 
+func runMigration(args []string) error {
+	if len(args) == 0 || args[0] != "add" {
+		return fmt.Errorf("usage: codegen migration add [--dir internal/migrations] <domain>/<module> <description>")
+	}
+
+	fs := flag.NewFlagSet("migration add", flag.ExitOnError)
+	dir := fs.String("dir", "", "migrations package directory (default: internal/migrations)")
+
+	if err := fs.Parse(args[1:]); err != nil {
+		return err
+	}
+
+	rest := fs.Args()
+
+	if len(rest) != 2 {
+		return fmt.Errorf("usage: codegen migration add [--dir internal/migrations] <domain>/<module> <description>")
+	}
+
+	domain, module, err := splitDomainModule(rest[0])
+
+	if err != nil {
+		return err
+	}
+
+	result, err := scaffold.AddMigration(scaffold.MigrationOptions{
+		Dir:         *dir,
+		Domain:      domain,
+		Module:      module,
+		Description: rest[1],
+	})
+
+	if err != nil {
+		return err
+	}
+
+	for _, f := range result.Files {
+		fmt.Printf("created  %s\n", f.Path)
+	}
+
+	return getAndTidy(scaffold.MigrationModules())
+}
+
 // printResultAndTidy prints created/skipped for each file and, if anything
 // was actually written, runs `go get` + `go mod tidy` for result.Modules.
 func printResultAndTidy(result scaffold.InfraResult) error {
@@ -505,6 +549,7 @@ commands:
   infra add     generate an infrastructure layer (postgres, redis, http) from an existing domain
   entrypoints add   generate an entrypoints layer (http admin/client, or rabbit consumer) from an existing domain
   bootstrap add     wire up domain+infra+entrypoints into internal/app/bootstrap and register it in app.go
+  migration add     generate a migration file and register it in internal/migrations/registry.go
   app-name      change the swagger @title/@description annotations in main.go
 
 run "codegen <command> -h" for flags`)

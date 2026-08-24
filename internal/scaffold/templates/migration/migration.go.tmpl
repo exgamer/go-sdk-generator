@@ -1,0 +1,20 @@
+package migrations
+
+import (
+	"github.com/exgamer/gosdk-db-core/pkg/migration"
+	"gorm.io/gorm"
+)
+
+func migration{{.Timestamp}}() *migration.Migration {
+	return &migration.Migration{
+		ID: "{{.ID}}",
+		Migrate: func(tx *gorm.DB) error {
+			// TODO: implement
+			return nil
+		},
+		Rollback: func(tx *gorm.DB) error {
+			// TODO: implement
+			return nil
+		},
+	}
+}
