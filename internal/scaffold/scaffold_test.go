@@ -12,7 +12,7 @@ import (
 func writeGoMod(t *testing.T, dir, modulePath string) {
 	t.Helper()
 
-	content := "module " + modulePath + "\n\ngo 1.25.5\n"
+	content := "module " + modulePath + "\n\ngo 1.27.3\n"
 
 	if err := os.WriteFile(filepath.Join(dir, "go.mod"), []byte(content), 0o644); err != nil {
 		t.Fatal(err)

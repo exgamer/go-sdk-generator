@@ -5,7 +5,7 @@
 **Запуск (без установки, привязка к версии)**
 
 ```bash
-go run github.com/exgamer/go-sdk-generator/cmd/codegen@v0.0.2 init
+go run github.com/exgamer/go-sdk-generator/cmd/codegen@v0.0.3 init
 ```
 
 Не добавляет `gosdk-generator` в зависимости целевого сервиса — модуль скачивается только в module cache вызывающей машины.
